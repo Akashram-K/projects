@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #3498db;
+            --bg: #f8f9fa;
+            --text: #333;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            height: 100vh;
+        }
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 250px;
+            background-color: var(--primary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding-top: 20px;
+        }
+        .sidebar h2 {
+            text-align: center;
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            padding: 0 10px;
+        }
+        .nav-btn {
+            background: none;
+            border: none;
+            color: white;
+            padding: 15px 20px;
+            text-align: left;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .nav-btn:hover, .nav-btn.active {
+            background-color: var(--accent);
+        }
+        /* Main Content */
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+        .section {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .section.active {
+            display: block;
+        }
+        h3 { margin-top: 0; color: var(--primary); border-bottom: 2px solid var(--accent); padding-bottom: 10px; }
+        /* Forms */
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input[type="text"], input[type="number"] {
+            width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;
+        }
+        button.action-btn {
+            background-color: var(--accent); color: white; border: none; padding: 10px 20px;
+            border-radius: 4px; cursor: pointer; font-size: 1rem; width: 100%; margin-top: 10px;
+        }
+        button.action-btn:hover { background-color: #2980b9; }
+        /* Results & Lists */
+        .result-box {
+            margin-top: 20px; padding: 15px; background: #e8f4f8; border-left: 4px solid var(--accent); border-radius: 4px;
+        }
+        ul { list-style-type: none; padding: 0; }
+        li { background: #eee; margin-bottom: 8px; padding: 10px; border-radius: 4px; }
+        .status-available { color: green; font-weight: bold; }
+        .status-issued { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>📚 Library System</h2>
+        <button class="nav-btn active" onclick="showSection('add-book')">1. Add Book Record</button>
+        <button class="nav-btn" onclick="showSection('add-member')">2. Add Member Record</button>
+        <button class="nav-btn" onclick="showSection('issue-book')">3. Issue Book</button>
+        <button class="nav-btn" onclick="showSection('return-book')">4. Return Book</button>
+        <button class="nav-btn" onclick="showSection('search-book')">5. Search Book</button>
+        <button class="nav-btn" onclick="showSection('view-history')">6. Member History</button>
+    </div>
+
+    <div class="main-content">
+        
+        <div id="add-book" class="section active">
+            <h3>Add Book Details</h3>
+            <div class="form-group">
+                <label>Book ID:</label>
+                <input type="number" id="book-id" placeholder="Enter Book ID">
+            </div>
+            <div class="form-group">
+                <label>Book Title:</label>
+                <input type="text" id="book-title" placeholder="Enter Book Title">
+            </div>
+            <div class="form-group">
+                <label>Author Name:</label>
+                <input type="text" id="book-author" placeholder="Enter Author Name">
+            </div>
+            <button class="action-btn" onclick="addBook()">Add Book</button>
+        </div>
+
+        <div id="add-member" class="section">
+            <h3>Add Member Details</h3>
+            <div class="form-group">
+                <label>Member ID:</label>
+                <input type="number" id="mem-id" placeholder="Enter Member ID">
+            </div>
+            <div class="form-group">
+                <label>Member Name:</label>
+                <input type="text" id="mem-name" placeholder="Enter Member Name">
+            </div>
+            <button class="action-btn" onclick="addMember()">Add Member</button>
+        </div>
+
+        <div id="issue-book" class="section">
+            <h3>Issue a Book</h3>
+            <div class="form-group">
+                <label>Book Title:</label>
+                <input type="text" id="issue-title" placeholder="Enter Book Title">
+            </div>
+            <div class="form-group">
+                <label>Member ID:</label>
+                <input type="number" id="issue-mem-id" placeholder="Enter Member ID">
+            </div>
+            <button class="action-btn" onclick="issueBook()">Issue Book</button>
+        </div>
+
+        <div id="return-book" class="section">
+            <h3>Return a Book</h3>
+            <div class="form-group">
+                <label>Book Title:</label>
+                <input type="text" id="return-title" placeholder="Enter Book Title">
+            </div>
+            <div class="form-group">
+                <label>Member ID:</label>
+                <input type="number" id="return-mem-id" placeholder="Enter Member ID">
+            </div>
+            <button class="action-btn" onclick="returnBook()">Return Book</button>
+        </div>
+
+        <div id="search-book" class="section">
+            <h3>Search Books</h3>
+            <div class="form-group">
+                <label>Search by Title OR Author:</label>
+                <input type="text" id="search-query" placeholder="Enter Title or Author">
+            </div>
+            <button class="action-btn" onclick="searchBook()">Search</button>
+            <div id="search-results"></div>
+        </div>
+
+        <div id="view-history" class="section">
+            <h3>Member History</h3>
+            <div class="form-group">
+                <label>Member ID:</label>
+                <input type="number" id="history-mem-id" placeholder="Enter Member ID">
+            </div>
+            <button class="action-btn" onclick="viewHistory()">Check History</button>
+            <div id="history-results"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // Database Simulation using LocalStorage
+        let books = JSON.parse(localStorage.getItem('lib_books')) || [];
+        let members = JSON.parse(localStorage.getItem('lib_members')) || [];
+
+        function saveData() {
+            localStorage.setItem('lib_books', JSON.stringify(books));
+            localStorage.setItem('lib_members', JSON.stringify(members));
+        }
+
+        // Navigation Logic
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Clear inputs on switch
+            document.querySelectorAll('input').forEach(input => input.value = '');
+            document.getElementById('search-results').innerHTML = '';
+            document.getElementById('history-results').innerHTML = '';
+        }
+
+        // 1. Add Book Logic
+        function addBook() {
+            let id = parseInt(document.getElementById('book-id').value);
+            let title = document.getElementById('book-title').value.trim();
+            let author = document.getElementById('book-author').value.trim();
+
+            if (!id || !title || !author) return alert("Please fill all fields.");
+
+            let exists = books.find(b => b.bookid === id || b.title.toLowerCase() === title.toLowerCase());
+            if (exists) {
+                alert("Book ID or Book Title already exists!");
+                return;
+            }
+
+            books.push({ bookid: id, title: title, author: author, status: "available" });
+            saveData();
+            alert("Book added successfully!");
+            document.getElementById('book-id').value = '';
+            document.getElementById('book-title').value = '';
+            document.getElementById('book-author').value = '';
+        }
+
+        // 2. Add Member Logic
+        function addMember() {
+            let id = parseInt(document.getElementById('mem-id').value);
+            let name = document.getElementById('mem-name').value.trim();
+
+            if (!id || !name) return alert("Please fill all fields.");
+
+            let exists = members.find(m => m.id === id || m.name.toLowerCase() === name.toLowerCase());
+            if (exists) {
+                alert("Member ID or Name already exists!");
+                return;
+            }
+
+            members.push({ id: id, name: name, history: [] });
+            saveData();
+            alert("Member added successfully!");
+            document.getElementById('mem-id').value = '';
+            document.getElementById('mem-name').value = '';
+        }
+
+        // 3. Issue Book Logic
+        function issueBook() {
+            let title = document.getElementById('issue-title').value.trim();
+            let memId = parseInt(document.getElementById('issue-mem-id').value);
+
+            let book = books.find(b => b.title.toLowerCase() === title.toLowerCase());
+            if (!book) return alert("Book not found!");
+            if (book.status === "not_available") return alert("Book is already issued!");
+
+            let member = members.find(m => m.id === memId);
+            if (!member) return alert("Member does not exist!");
+
+            member.history.push(book.title);
+            book.status = "not_available";
+            saveData();
+            alert("Book issued successfully!");
+        }
+
+        // 4. Return Book Logic
+        function returnBook() {
+            let title = document.getElementById('return-title').value.trim();
+            let memId = parseInt(document.getElementById('return-mem-id').value);
+
+            let member = members.find(m => m.id === memId);
+            if (!member) return alert("Member does not exist!");
+
+            let historyIndex = member.history.findIndex(t => t.toLowerCase() === title.toLowerCase());
+            if (historyIndex === -1) return alert("This member did not issue this book!");
+
+            let book = books.find(b => b.title.toLowerCase() === title.toLowerCase());
+            if (!book) return alert("Book does not exist in library records!");
+
+            // Process return
+            member.history.splice(historyIndex, 1);
+            book.status = "available";
+            saveData();
+            alert("Book returned successfully!");
+        }
+
+        // 5. Search Book Logic
+        function searchBook() {
+            let query = document.getElementById('search-query').value.trim().toLowerCase();
+            if (!query) return;
+
+            let results = books.filter(b => b.title.toLowerCase().includes(query) || b.author.toLowerCase().includes(query));
+            let resultDiv = document.getElementById('search-results');
+            
+            if (results.length === 0) {
+                resultDiv.innerHTML = '<div class="result-box">No books found.</div>';
+                return;
+            }
+
+            let html = '<h4>Search Results:</h4><ul>';
+            results.forEach(b => {
+                let statusClass = b.status === 'available' ? 'status-available' : 'status-issued';
+                let statusText = b.status === 'available' ? 'Available' : 'Issued';
+                html += `<li>
+                    <strong>Title:</strong> ${b.title} <br>
+                    <strong>Author:</strong> ${b.author} <br>
+                    <strong>ID:</strong> ${b.bookid} <br>
+                    <strong>Status:</strong> <span class="${statusClass}">${statusText}</span>
+                </li>`;
+            });
+            html += '</ul>';
+            resultDiv.innerHTML = html;
+        }
+
+        // 6. History Logic
+        function viewHistory() {
+            let memId = parseInt(document.getElementById('history-mem-id').value);
+            let member = members.find(m => m.id === memId);
+            let resultDiv = document.getElementById('history-results');
+
+            if (!member) {
+                resultDiv.innerHTML = '<div class="result-box" style="color:red;">Member not found.</div>';
+                return;
+            }
+
+            let html = `<div class="result-box">
+                <strong>Name:</strong> ${member.name} <br>
+                <strong>ID:</strong> ${member.id} <br><br>
+                <strong>Currently Issued Books:</strong>
+                <ul>`;
+            
+            if (member.history.length === 0) {
+                html += '<li>No books issued.</li>';
+            } else {
+                member.history.forEach(bookTitle => {
+                    html += `<li>📘 ${bookTitle}</li>`;
+                });
+            }
+            
+            html += `</ul></div>`;
+            resultDiv.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
